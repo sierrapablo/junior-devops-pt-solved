@@ -12,7 +12,7 @@ Docker** que contiene una API escuchando en el **puerto 3000**.
 No se evaluará que recuerdes configuraciones exactas de AWS, sino tu
 capacidad para construir una solución funcional, documentada y razonada.
 
-Para esta prueba debes utilizar una instancia **EC2 de tipo t2.micro**, con **Ubuntu 22.04** como sistema operativo, y debe lanzarse en la región **eu-west-1**, en la VPC **default**. Aunque el proyecto de Terraform debe permitir parametrizar el tipo de instancia, el despliegue final debe realizarse utilizando este tipo concreto.
+Para esta prueba debes utilizar una instancia **EC2 de tipo t3.medium**, con **Ubuntu 22.04** como sistema operativo, y debe lanzarse en la región **eu-west-1**, en la VPC **default**. Aunque el proyecto de Terraform debe permitir parametrizar el tipo de instancia, el despliegue final debe realizarse utilizando este tipo concreto.
 
 ---
 
@@ -41,28 +41,27 @@ El archivo providers.tf debe contener exactamente la siguiente configuración:
 
 ```hcl
 provider "aws" {
-  region  = var.region
-  profile = var.profile
-}
+  region                      = var.aws_region
+  access_key                  = var.localstack_dummy
+  secret_key                  = var.localstack_dummy
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = true
 
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
+  endpoints {
+    s3          = var.localstack_endpoint
+    iam         = var.localstack_endpoint
+    ec2         = var.localstack_endpoint
+    vpc         = var.localstack_endpoint
   }
-
-  required_version = ">= 1.13.4"
 }
 ```
 
-_Las variables region y profile son obligatorias, pudiendo ser parametrizadas en un archivo `terraform.tfvars` que no se subirá al repositorio._
+**Las variables region, localstack_dummy y localstack_endpoint son obligatorias.**
 
 - Crear una instancia EC2 en AWS.
 - Permitir configurar mediante variables:
   - Tipo de instancia.
-  - Región.
   - ID de la AMI.
   - Nombre de la imagen Docker a desplegar.
 - Crear un **security group** que permita acceso público al puerto
