@@ -1,0 +1,16 @@
+# Es una configuración de ejemplo con un backend en localstack
+# Debes copiar este archivo y renombrarlo a backend.hcl
+
+# Configuración del backend
+bucket                      = "junior-devops-pt-solved"
+key                         = "terraform.tfstate"
+region                      = "eu-west-1"
+endpoints = {
+  s3 = "http://localhost:4566"
+}
+access_key                  = "test"
+secret_key                  = "test"
+use_path_style              = true
+skip_credentials_validation = true
+skip_metadata_api_check     = true
+skip_requesting_account_id  = true
